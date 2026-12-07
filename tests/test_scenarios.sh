@@ -142,7 +142,7 @@ rm -rf "$TEST_TMP"
 # -----------------------------------------------------------------------------
 echo "[Test 6] Swap removal flag handling in dry-run mode"
 TEST_TMP=$(mktemp -d)
-sh "$RECLAIM_SH" --dry-run true --remove-swap true >"${TEST_TMP}/stdout" 2>&1
+RUNNER_OS="Linux" sh "$RECLAIM_SH" --dry-run true --remove-swap true >"${TEST_TMP}/stdout" 2>&1
 assert_match "Disabling swap removes the emergency RAM buffer" "${TEST_TMP}/stdout" "Warning emitted for swap removal"
 assert_match "Would run swapoff -a" "${TEST_TMP}/stdout" "Dry-run noted swap removal without executing"
 rm -rf "$TEST_TMP"
@@ -152,9 +152,11 @@ rm -rf "$TEST_TMP"
 # -----------------------------------------------------------------------------
 echo "[Test 7] Btrfs compression flag handling in dry-run mode"
 TEST_TMP=$(mktemp -d)
-sh "$RECLAIM_SH" --dry-run true --btrfs-compress 1 >"${TEST_TMP}/stdout" 2>&1
+RUNNER_OS="Linux" sh "$RECLAIM_SH" --dry-run true --btrfs-compress 1 >"${TEST_TMP}/stdout" 2>&1
 assert_match "Initializing transparent Btrfs ZSTD:1 loop volume" "${TEST_TMP}/stdout" "Notice emitted for btrfs compression"
 assert_match "Would provision Btrfs loopback volume with compress=zstd:1" "${TEST_TMP}/stdout" "Dry-run noted btrfs mount without executing"
+RUNNER_OS="macOS" sh "$RECLAIM_SH" --dry-run true --btrfs-compress 1 >"${TEST_TMP}/stdout_macos" 2>&1
+assert_match "btrfs-compress is only supported on Linux. Skipping on macOS." "${TEST_TMP}/stdout_macos" "macOS skips btrfs compression with notice"
 rm -rf "$TEST_TMP"
 
 # -----------------------------------------------------------------------------
