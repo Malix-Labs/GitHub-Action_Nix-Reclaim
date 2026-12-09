@@ -40,11 +40,15 @@ jobs:
           monitor-disk-io: true
       - name: Validate Reclaim Outputs
         shell: bash
+        env:
+          INITIAL_FREE_BYTES: ${{ steps.reclaim.outputs.initial-free-bytes }}
+          FINAL_FREE_BYTES: ${{ steps.reclaim.outputs.final-free-bytes }}
+          RECLAIMED_BYTES: ${{ steps.reclaim.outputs.reclaimed-bytes }}
         run: |
-          echo "Initial free: ${{ steps.reclaim.outputs.initial-free-bytes }} bytes"
-          echo "Final free: ${{ steps.reclaim.outputs.final-free-bytes }} bytes"
-          echo "Reclaimed: ${{ steps.reclaim.outputs.reclaimed-bytes }} bytes"
-          [ "${{ steps.reclaim.outputs.final-free-bytes }}" -gt 0 ]
+          echo "Initial free: $INITIAL_FREE_BYTES bytes"
+          echo "Final free: $FINAL_FREE_BYTES bytes"
+          echo "Reclaimed: $RECLAIMED_BYTES bytes"
+          [ "$FINAL_FREE_BYTES" -gt 0 ]
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
       - name: Verify Nix Environment
