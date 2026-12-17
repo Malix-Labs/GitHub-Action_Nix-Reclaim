@@ -70,21 +70,21 @@ name: Nix CI
 on: [push, pull_request]
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Reclaim Disk Space for Nix
-        uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
-        with:
-          summary: true
+	build:
+		runs-on: ubuntu-latest
+		steps:
+			- name: Reclaim Disk Space for Nix
+				uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
+				with:
+					summary: true
 
-      - name: Install Nix
-        uses: NixOS/nix-installer-action@main
+			- name: Install Nix
+				uses: NixOS/nix-installer-action@main
 
-      - uses: actions/checkout@v7
+			- uses: actions/checkout@v7
 
-      - name: Build Flake
-        run: nix build
+			- name: Build Flake
+				run: nix build
 ```
 
 ### Zero-Wait Asynchronous Mode (`async: true`)
@@ -92,10 +92,10 @@ jobs:
 Moves host bloat to `/tmp` in 0.2s and purges asynchronously in background while subsequent steps run:
 
 ```yaml
-      - name: Reclaim Disk Space (Background Mode)
-        uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
-        with:
-          async: true
+			- name: Reclaim Disk Space (Background Mode)
+				uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
+				with:
+					async: true
 ```
 
 ### Memory-Heavy Workloads vs Swap Removal
@@ -104,10 +104,10 @@ Moves host bloat to `/tmp` in 0.2s and purges asynchronously in background while
 - For pure storage-limited builds, enable `remove-swap: true` to gain an extra +3-4 GB:
 
 ```yaml
-      - name: Reclaim Maximum Space (With Swap Removal)
-        uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
-        with:
-          remove-swap: true
+			- name: Reclaim Maximum Space (With Swap Removal)
+				uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
+				with:
+					remove-swap: true
 ```
 
 ### Transparent Btrfs Compression (`btrfs-compress: "1"`)
@@ -115,10 +115,10 @@ Moves host bloat to `/tmp` in 0.2s and purges asynchronously in background while
 For workloads exceeding ~126 GB on Linux runners, format a single sparse loopback volume directly on `/nix` with ZSTD compression:
 
 ```yaml
-      - name: Reclaim Disk Space with Btrfs Compression
-        uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
-        with:
-          btrfs-compress: "1"
+			- name: Reclaim Disk Space with Btrfs Compression
+				uses: Malix-Labs/GitHub-Action_Nix-Reclaim@v2.0.0
+				with:
+					btrfs-compress: "1"
 ```
 
 - Expands effective capacity from **~126 GB to ~160-180 GB** on Linux.
@@ -131,14 +131,14 @@ For workloads exceeding ~126 GB on Linux runners, format a single sparse loopbac
 Configure Nix daemon settings via the installer `extra-conf` input:
 
 ```yaml
-      - name: Install Nix
-        uses: NixOS/nix-installer-action@main
-        with:
-          extra-conf: |
-            auto-optimise-store = true
-            min-free = 10737418240
-            max-free = 21474836480
-            keep-derivations = false
+			- name: Install Nix
+				uses: NixOS/nix-installer-action@main
+				with:
+					extra-conf: |
+						auto-optimise-store = true
+						min-free = 10737418240
+						max-free = 21474836480
+						keep-derivations = false
 ```
 
 ### Nix Daemon Options

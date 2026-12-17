@@ -9,9 +9,13 @@ on:
   schedule:
     - cron: '0 0 * * 4' # after every weekly runners-images release (https://github.com/actions/runner-images/releases)
 
+permissions: {}
+
 jobs:
   test-reclaim:
     name: "Reclaim: ${{ matrix.os }}"
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -30,10 +34,12 @@ jobs:
           - macos-14
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Run Nix Reclaim
         id: reclaim
-        uses: ./
+        uses: ./ # zizmor: ignore[self-repository]
         with:
           summary: true
           monitor-disk: true
@@ -50,7 +56,7 @@ jobs:
           echo "Reclaimed: $RECLAIMED_BYTES bytes"
           [ "$FINAL_FREE_BYTES" -gt 0 ]
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544 # main
       - name: Verify Nix Environment
         shell: bash
         run: |
@@ -59,12 +65,16 @@ jobs:
 
   test-reclaim-btrfs:
     name: "Reclaim: Btrfs Compression (zstd:1)"
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Run Nix Reclaim with Btrfs Compression
         id: reclaim
-        uses: ./
+        uses: ./ # zizmor: ignore[self-repository]
         with:
           btrfs-compress: "1"
           summary: true
@@ -72,14 +82,18 @@ jobs:
           monitor-disk-io: true
       - name: Verify Btrfs Mount
         shell: bash
+        env:
+          INITIAL_FREE_BYTES: ${{ steps.reclaim.outputs.initial-free-bytes }}
+          FINAL_FREE_BYTES: ${{ steps.reclaim.outputs.final-free-bytes }}
+          RECLAIMED_BYTES: ${{ steps.reclaim.outputs.reclaimed-bytes }}
         run: |
           df -hT /nix
           mountpoint -q /nix
-          echo "Initial free: ${{ steps.reclaim.outputs.initial-free-bytes }} bytes"
-          echo "Final free: ${{ steps.reclaim.outputs.final-free-bytes }} bytes"
-          echo "Reclaimed: ${{ steps.reclaim.outputs.reclaimed-bytes }} bytes"
+          echo "Initial free: $INITIAL_FREE_BYTES bytes"
+          echo "Final free: $FINAL_FREE_BYTES bytes"
+          echo "Reclaimed: $RECLAIMED_BYTES bytes"
       - name: Install Nix on Btrfs
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544 # main
       - name: Verify Nix Environment on Btrfs
         shell: bash
         run: |
@@ -88,6 +102,8 @@ jobs:
 
   benchmark-nix-reclaim:
     name: "Benchmark: nix-reclaim (async=${{ matrix.async }})"
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -96,10 +112,12 @@ jobs:
           - true
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Run Nix Reclaim
         id: reclaim
-        uses: ./
+        uses: ./ # zizmor: ignore[self-repository]
         with:
           async: ${{ matrix.async }}
           summary: true
@@ -108,6 +126,8 @@ jobs:
 
   benchmark-nothing-but-nix:
     name: "Benchmark: nothing-but-nix (${{ matrix.strategy }})"
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -118,7 +138,9 @@ jobs:
           - rampage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Start Benchmark Telemetry
         uses: Malix-Labs/GitHub-Action_Runner-Fetch@v1.1.0
         with:
@@ -127,7 +149,7 @@ jobs:
           monitor-disk: true
           monitor-disk-io: true
       - name: Run nothing-but-nix (${{ matrix.strategy }})
-        uses: wimpysworld/nothing-but-nix@main
+        uses: wimpysworld/nothing-but-nix@c2e538c25cea44285bb375cfe0c0527ac905a2c3 # main
         with:
           hatchet-protocol: ${{ matrix.strategy }}
           witness-carnage: "true"
