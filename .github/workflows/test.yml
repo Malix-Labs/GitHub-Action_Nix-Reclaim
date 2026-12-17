@@ -27,7 +27,6 @@ jobs:
           - macos-latest
           - macos-26
           - macos-15
-          - macos-14
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

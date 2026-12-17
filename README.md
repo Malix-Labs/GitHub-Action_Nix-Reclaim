@@ -17,7 +17,7 @@ In a hermetic Nix workflow, every dependency, compiler, runtime, and toolchain i
 | **Filesystem Strategy** | Native ext4 | LVM / swap resizing | BTRFS on ext4 loop device | **Native host filesystem (ext4 / APFS)** |
 | **Compilation Overhead** | None | None | **Severe** (BTRFS balance I/O thrashing) | **Zero** (no loop devices, no daemons) |
 | **Runner Architecture** | Split `/mnt` and `/` assumptions | Split `/mnt` and `/` assumptions | Obsolete `/mnt` pooling | **Unified partition native (`sda1`)** |
-| **macOS Support** | None | None | None | **Apple Silicon (frees ~100-146 GB)** |
+| **macOS Support** | None | None | None | **Apple Silicon (frees ~100-129 GB)** |
 | **Swap Safety** | Blind removal / resize | Blind removal | Custom loop swap | **Explicit (`remove-swap: false` default)** |
 | **Telemetry & Reporting** | Primitive text logs | Primitive text logs | Custom shell logs | **Integrated `Runner-Fetch` summary & metrics** |
 
@@ -48,10 +48,9 @@ Xcode, simulators, and mobile SDKs consume ~70% of standard macOS runner disks. 
 
 | Runner Platform | Initial Free Space | Reclaimed Space | Final Available Space | Free Space Increase | Status |
 | - | - | - | - | - | - |
-| **`macos-14` (Apple Silicon)** | 41.40 GB | **+145.97 GB** | **187.36 GB** | **+352% (4.5x)** | ✅ APFS pool expansion |
 | **`macos-15` (Apple Silicon)** | 45.89 GB | **+128.83 GB** | **174.72 GB** | **+281% (3.8x)** | ✅ APFS pool expansion |
 | **`macos-26` (Apple Silicon)** | 101.93 GB | **+100.64 GB** | **202.57 GB** | **+99% (2.0x)** | ✅ APFS pool expansion |
-| **`nothing-but-nix` (All macOS)** | ~41-45 GB | **0 GB** | ~41-45 GB | **0%** | ❌ Completely unsupported |
+| **`nothing-but-nix` (All macOS)** | ~45-102 GB | **0 GB** | ~45-102 GB | **0%** | ❌ Completely unsupported |
 
 ## Continuous CI Benchmarks
 
@@ -124,7 +123,7 @@ For workloads exceeding ~126 GB on Linux runners, format a single sparse loopbac
 - Expands effective capacity from **~126 GB to ~160-180 GB** on Linux.
 - Uses `compress=zstd:1` for maximum write throughput and near-zero CPU overhead.
 - Single unified loopback file on native ext4 (no multi-disk fragmentation, no `btrfs balance` penalty).
-- Safely ignored on macOS (where APFS already provides 187-202 GB natively).
+- Safely ignored on macOS (where APFS already provides 174-202 GB natively).
 
 ## Recommended Nix Configuration for CI
 
