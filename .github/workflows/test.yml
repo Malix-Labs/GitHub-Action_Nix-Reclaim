@@ -11,9 +11,14 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
 jobs:
   test-reclaim:
     name: "Reclaim: ${{ matrix.os }}"
+    timeout-minutes: 30
     permissions:
       contents: read
     strategy:
@@ -64,6 +69,7 @@ jobs:
 
   test-reclaim-btrfs:
     name: "Reclaim: Btrfs Compression (zstd:1)"
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - name: Run Nix Reclaim with Btrfs Compression
@@ -96,6 +102,7 @@ jobs:
 
   benchmark-nix-reclaim:
     name: "Benchmark: nix-reclaim (async=${{ matrix.async }})"
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -115,6 +122,7 @@ jobs:
 
   benchmark-nothing-but-nix:
     name: "Benchmark: nothing-but-nix (${{ matrix.strategy }})"
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

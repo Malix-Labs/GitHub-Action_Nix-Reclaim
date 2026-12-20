@@ -63,13 +63,19 @@ runs:
     - name: Execute Disk Reclaim
       id: reclaim
       shell: bash
+      env:
+        INPUT_REMOVE_SWAP: ${{ inputs.remove-swap }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_ASYNC: ${{ inputs.async }}
+        INPUT_BTRFS_COMPRESS: ${{ inputs.btrfs-compress }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
       run: |
         "${{ github.action_path }}/src/reclaim.sh" \
-          --remove-swap "${{ inputs.remove-swap }}" \
-          --dry-run "${{ inputs.dry-run }}" \
-          --async "${{ inputs.async }}" \
-          --btrfs-compress "${{ inputs.btrfs-compress }}" \
-          --summary "${{ inputs.summary }}"
+          --remove-swap "$INPUT_REMOVE_SWAP" \
+          --dry-run "$INPUT_DRY_RUN" \
+          --async "$INPUT_ASYNC" \
+          --btrfs-compress "$INPUT_BTRFS_COMPRESS" \
+          --summary "$INPUT_SUMMARY"
 
     - name: End Reclaim Phase Telemetry & Report
       if: inputs.summary == 'true' || inputs.monitor-disk-io == 'true'
