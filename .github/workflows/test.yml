@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - name: Run Nix Reclaim
         id: reclaim
-        uses: ./ # zizmor: ignore[self-repository]
+        uses: $/ # zizmor: ignore[self-repository]
         with:
           summary: true
           monitor-disk: true
@@ -64,16 +64,11 @@ jobs:
 
   test-reclaim-btrfs:
     name: "Reclaim: Btrfs Compression (zstd:1)"
-    permissions:
-      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Run Nix Reclaim with Btrfs Compression
         id: reclaim
-        uses: ./ # zizmor: ignore[self-repository]
+        uses: $/ # zizmor: ignore[self-repository]
         with:
           btrfs-compress: "1"
           summary: true
@@ -101,8 +96,6 @@ jobs:
 
   benchmark-nix-reclaim:
     name: "Benchmark: nix-reclaim (async=${{ matrix.async }})"
-    permissions:
-      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -111,12 +104,9 @@ jobs:
           - true
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Run Nix Reclaim
         id: reclaim
-        uses: ./ # zizmor: ignore[self-repository]
+        uses: $/ # zizmor: ignore[self-repository]
         with:
           async: ${{ matrix.async }}
           summary: true
@@ -125,8 +115,6 @@ jobs:
 
   benchmark-nothing-but-nix:
     name: "Benchmark: nothing-but-nix (${{ matrix.strategy }})"
-    permissions:
-      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -137,9 +125,6 @@ jobs:
           - rampage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Start Benchmark Telemetry
         uses: Malix-Labs/GitHub-Action_Runner-Fetch@v1.1.0
         with:
