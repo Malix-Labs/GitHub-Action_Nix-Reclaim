@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
       - name: Run Nix Reclaim
         id: reclaim
-        uses: $/ # zizmor: ignore[self-repository]
+        uses: $/
         with:
           summary: true
           monitor-disk: true
@@ -68,7 +68,7 @@ jobs:
     steps:
       - name: Run Nix Reclaim with Btrfs Compression
         id: reclaim
-        uses: $/ # zizmor: ignore[self-repository]
+        uses: $/
         with:
           btrfs-compress: "1"
           summary: true
@@ -106,7 +106,7 @@ jobs:
     steps:
       - name: Run Nix Reclaim
         id: reclaim
-        uses: $/ # zizmor: ignore[self-repository]
+        uses: $/
         with:
           async: ${{ matrix.async }}
           summary: true
